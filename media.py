@@ -73,3 +73,19 @@ async def bridge(ws,stream,biz,sid):
         finally:
             for t in tasks:t.cancel()
             await asyncio.gather(*tasks,return_exceptions=True)
+import db,integrations as hooks
+async def handle(ws):
+    async for msg in ws.iter_json():
+        if msg.get("event")!="start":continue
+        start=msg["start"]
+        params=start["customParameters"]
+        biz=db.profile(params["tenant"])
+        sid=db.start(biz["slug"],params["direction"],start["callSid"])
+        try:
+            await hooks.optional(hooks.presence,sid,True)
+            await bridge(ws,start["streamSid"],biz,sid)
+        finally:
+            db.close(sid)
+            await hooks.optional(hooks.presence,sid,False)
+            await hooks.optional(hooks.archive,biz["slug"],sid)
+        break
