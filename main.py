@@ -78,3 +78,10 @@ class Outbound(BaseModel):
 def outbound(data:Outbound,biz=Depends(tenant)):
     if not config.TOKEN or not data.consent or not phone.allowed(data.number):raise HTTPException(403)
     return {"sid":phone.dial(biz,data.number)}
+@app.post("/voice/{direction}")
+async def voice(direction:str,request:Request):
+    params=await request.form()
+    if direction not in ("inbound","outbound") or not phone.valid(request.url.path,params,request.headers.get("x-twilio-signature")):raise HTTPException(403)
+    biz=db.by_phone(params.get("To" if direction=="inbound" else "From"))
+    if not biz:raise HTTPException(404)
+    return Response(phone.twiml(biz["slug"],direction),media_type="application/xml")
