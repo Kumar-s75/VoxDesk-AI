@@ -29,3 +29,5 @@ def start(tenant,direction="demo",sid=None):
     sid=sid or uuid.uuid4().hex
     write(calls.insert().values(id=sid,tenant=tenant,direction=direction,started=time.time()))
     return sid
+def session(tenant,sid):
+    return one(select(calls).where(calls.c.id==sid,calls.c.tenant==tenant))
