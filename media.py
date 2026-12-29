@@ -21,3 +21,8 @@ async def receive(ws,dg):
         if msg["event"]=="stop":break
         if msg["event"]=="media":
             await dg.send(base64.b64decode(msg["media"]["payload"]))
+import asyncio
+async def keepalive(dg):
+    while True:
+        await asyncio.sleep(5)
+        await dg.send('{"type":"KeepAlive"}')
