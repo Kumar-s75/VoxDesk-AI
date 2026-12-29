@@ -36,3 +36,6 @@ def save(data:Business):
     try:db.write(stmt.values(**data.model_dump()))
     except db.exc.IntegrityError:raise HTTPException(409,"Routing number already registered")
     return data
+@api.get("/businesses")
+def businesses():
+    return db.rows(db.select(db.business).order_by(db.business.c.name))
