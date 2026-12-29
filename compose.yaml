@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:8765:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://vox:${DB_PASSWORD:?set DB_PASSWORD}@sql/vox
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      sql:
+        condition: service_healthy
+  sql:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vox
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U vox"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+volumes:
+  pgdata:
+  archives:
