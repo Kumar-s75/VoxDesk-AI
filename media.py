@@ -64,3 +64,12 @@ async def listen(ws,dg,stream,biz,sid):
         if task:
             task.cancel()
             await asyncio.gather(task,return_exceptions=True)
+async def bridge(ws,stream,biz,sid):
+    async with recognize() as dg:
+        tasks=[asyncio.create_task(c) for c in (receive(ws,dg),listen(ws,dg,stream,biz,sid),keepalive(dg))]
+        try:
+            done,_=await asyncio.wait(tasks,return_when=asyncio.FIRST_COMPLETED)
+            for task in done:task.result()
+        finally:
+            for t in tasks:t.cancel()
+            await asyncio.gather(*tasks,return_exceptions=True)
