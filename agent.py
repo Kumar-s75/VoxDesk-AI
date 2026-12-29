@@ -22,3 +22,11 @@ def offer(tenant):
     options=free(tenant)[:3]
     if not options:return "No times available in the next ten days."
     return "Available UTC times: "+", ".join(options)+". Say book first, second or third."
+def choice(text,history):
+    match=re.search(r"\bbook (?:the )?(first|second|third|one|two|three|1|2|3)\b",text.lower())
+    if not match or not history:return None
+    line=history[-1]["body"]
+    if not line.startswith("Available UTC times:"):return None
+    opts=re.findall(r"\d{4}-\d\d-\d\d \d\d:\d\d",line)
+    i="first second third one two three 1 2 3".split().index(match[1])%3
+    return opts[i] if i<len(opts) else None
