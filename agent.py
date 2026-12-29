@@ -51,3 +51,6 @@ def booking(tenant,sid,text,h):
 def offline(biz,text):
     lines=retrieve(biz["facts"],text)
     return " ".join(lines) or f"Welcome to {biz['name']}. Ask about hours, services or booking."
+def messages(biz,h,text):
+    facts=retrieve(biz["facts"],text) or biz["facts"].splitlines()[:5]
+    return [{"role":"system","content":f"You are the AI receptionist for {biz['name']}. Answer in two short spoken sentences using only these facts. Never claim to take actions or confirm appointments. Say you do not know if unsure. Facts: {facts}"}]+[{"role":x["role"],"content":x["body"]} for x in h[-6:]]+[{"role":"user","content":text}]
