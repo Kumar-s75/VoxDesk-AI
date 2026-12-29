@@ -41,3 +41,8 @@ async def answer(ws,stream,biz,sid,text):
     encoder=Encoder()
     async for chunk in providers.speech(reply["reply"]):
         await ws.send_json(frame(stream,encoder.encode(chunk)))
+async def interrupt(ws,stream,task):
+    if task:
+        task.cancel()
+        await asyncio.gather(task,return_exceptions=True)
+        await ws.send_json({"event":"clear","streamSid":stream})
