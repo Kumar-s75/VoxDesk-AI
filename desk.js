@@ -65,3 +65,24 @@ $('settings').onsubmit=async e=>{
   const b=await api('businesses','PUT',{slug:$('slug').value,name:$('title').value,facts:$('facts').value,phone:$('phone').value||null})
   await load(b.slug)
 }
+let busy=false
+$('ask').onsubmit=async e=>{
+  e.preventDefault()
+  const text=$('message').value.trim()
+  if(!text||busy||!slug)return
+  busy=true
+  for(const id of ['biz','end','mic','login'])$(id).disabled=true
+  try{
+    if(!sid)sid=(await api(slug+'/demo','POST')).id
+    add($('chat'),text,'user')
+    $('message').value=''
+    const d=await api(slug+'/demo/'+sid,'POST',{text})
+    add($('chat'),d.reply)
+    $('chat').scrollTop=$('chat').scrollHeight
+    if($('speak').checked) speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply))
+    await refresh()
+  }finally{
+    busy=false
+    for(const id of ['biz','end','mic','login'])$(id).disabled=false
+  }
+}
