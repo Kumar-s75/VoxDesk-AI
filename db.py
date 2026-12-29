@@ -15,3 +15,8 @@ def one(stmt):
 def write(stmt):
     with engine.begin() as c:
         return c.execute(stmt).rowcount
+def setup():
+    meta.create_all(engine)
+    if not one(select(business)) and DB.startswith("sqlite"):
+        write(business.insert().values(slug="studio",name="Juniper Studio",facts="Hours: Monday to Friday 09:00 to 17:00 UTC.\nAddress: 12 Lake Road.\nServices: Portrait sessions and prints."))
+        write(business.insert().values(slug="garage",name="Atlas Auto",facts="Hours: Weekdays 09:00 to 17:00 UTC.\nServices: Oil changes and tyre checks."))
