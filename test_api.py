@@ -15,3 +15,8 @@ def test_boundary(client):
     assert client.get("/api/studio/calls/"+sid).status_code==404
     assert client.post("/api/studio/demo/"+sid,json={"text":"hello"}).status_code==404
     assert client.get("/api/garage/calls/"+sid).is_success
+from concurrent.futures import ThreadPoolExecutor
+def test_collision(client):
+    ids=[db.start("garage") for _ in range(6)]
+    with ThreadPoolExecutor(6) as pool:
+        assert sum(pool.map(lambda sid:db.book("garage",sid,"2030-01-01 12:00"),ids))==1
