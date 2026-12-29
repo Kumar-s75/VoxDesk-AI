@@ -6,3 +6,13 @@ async def deliver(event,url,secret):
     async with httpx.AsyncClient(timeout=5) as client:
         r=await client.post(url,content=payload,headers={"Content-Type":"application/json","Idempotency-Key":event["id"],"X-Vox-Signature":signature})
         r.raise_for_status()
+async def flush():
+    url,key=env("CRM_URL"),env("CRM_SECRET")
+    if not url or not url.startswith("https://") or not key:return
+    e=db.events
+    for event in db.rows(db.select(e).where(e.c.sent==False,e.c.attempts<5).limit(20)):
+        try:
+            await deliver(event,url,key)
+            sent=True
+        except httpx.HTTPError:sent=False
+        db.write(e.update().where(e.c.id==event["id"]).values(attempts=e.c.attempts+1,sent=sent))
