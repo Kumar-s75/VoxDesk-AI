@@ -43,3 +43,6 @@ def tenant(slug:str):
     biz=db.profile(slug)
     if not biz:raise HTTPException(404,"Unknown business")
     return biz
+@api.post("/{slug}/demo")
+def demo(biz=Depends(tenant)):
+    return {"id":db.start(biz["slug"])}
