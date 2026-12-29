@@ -85,3 +85,11 @@ async def voice(direction:str,request:Request):
     biz=db.by_phone(params.get("To" if direction=="inbound" else "From"))
     if not biz:raise HTTPException(404)
     return Response(phone.twiml(biz["slug"],direction),media_type="application/xml")
+@app.websocket("/media")
+async def socket(ws:WebSocket):
+    if not phone.valid("/media",{},ws.headers.get("x-twilio-signature")):
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+    await media.handle(ws)
+app.include_router(api)
