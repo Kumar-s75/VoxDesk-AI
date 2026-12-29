@@ -46,3 +46,7 @@ def tenant(slug:str):
 @api.post("/{slug}/demo")
 def demo(biz=Depends(tenant)):
     return {"id":db.start(biz["slug"])}
+def sandbox(slug,sid):
+    row=db.session(slug,sid)
+    if not row or row["direction"]!="demo":raise HTTPException(404)
+    if row["ended"]:raise HTTPException(409,"Call ended")
