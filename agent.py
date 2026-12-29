@@ -18,3 +18,7 @@ def words(text):
 def retrieve(facts,text):
     score=lambda line:len(words(line)&words(text))
     return [l for l in sorted(facts.splitlines(),key=score,reverse=True) if score(l)][:3]
+def offer(tenant):
+    options=free(tenant)[:3]
+    if not options:return "No times available in the next ten days."
+    return "Available UTC times: "+", ".join(options)+". Say book first, second or third."
