@@ -10,3 +10,8 @@ def test_book(client):
     assert db.one(db.select(db.events).where(db.events.c.tenant=="studio"))["payload"]["call"]==sid
     assert client.delete(prefix+"/"+sid).is_success
     assert client.post(prefix+"/"+sid,json={"text":"yes"}).status_code==409
+def test_boundary(client):
+    sid=client.post("/api/garage/demo").json()["id"]
+    assert client.get("/api/studio/calls/"+sid).status_code==404
+    assert client.post("/api/studio/demo/"+sid,json={"text":"hello"}).status_code==404
+    assert client.get("/api/garage/calls/"+sid).is_success
