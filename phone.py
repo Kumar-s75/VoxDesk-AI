@@ -15,3 +15,8 @@ def twiml(tenant,direction):
     return str(r)
 def allowed(number):
     return bool(number and number in env("TEST_NUMBERS","").split(","))
+from twilio.rest import Client
+def dial(biz,number):
+    if not allowed(number) or not biz["phone"] or not PUBLIC:raise ValueError("Check outbound configuration")
+    client=Client(env("TWILIO_ACCOUNT_SID"),env("TWILIO_AUTH_TOKEN"))
+    return client.calls.create(to=number,from_=biz["phone"],url=PUBLIC+"/voice/outbound",timeout=20,time_limit=300).sid
