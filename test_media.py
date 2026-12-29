@@ -13,3 +13,12 @@ def test_endpoint():
     assert not send("Hello",True,False)
     assert send("world",True,True)=="Hello world"
     assert send("Next",True,True)=="Next"
+from unittest.mock import AsyncMock
+def test_interrupt():
+    async def run():
+        ws=AsyncMock()
+        task=asyncio.create_task(asyncio.sleep(10))
+        await media.interrupt(ws,"stream",task)
+        assert task.cancelled()
+        ws.send_json.assert_awaited_once_with({"event":"clear","streamSid":"stream"})
+    asyncio.run(run())
