@@ -12,6 +12,7 @@ def twiml(tenant,direction):
     stream.parameter(name="tenant",value=tenant)
     stream.parameter(name="direction",value=direction)
     r.append(connect)
+    r.say("The AI session has ended. Please call back later.")
     return str(r)
 def allowed(number):
     return bool(number and number in env("TEST_NUMBERS","").split(","))

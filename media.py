@@ -36,7 +36,7 @@ class Utterance:
             self.parts=[]
             return text
 import providers,agent
-async def answer(ws,stream,biz,sid,text):
+async def synthesize(ws,stream,biz,sid,text):
     reply=await agent.turn(biz,sid,text,True)
     encoder=Encoder()
     async for chunk in providers.speech(reply["reply"]):
@@ -89,3 +89,11 @@ async def handle(ws):
             await hooks.optional(hooks.presence,sid,False)
             await hooks.optional(hooks.archive,biz["slug"],sid)
         break
+
+async def answer(ws,stream,biz,sid,text):
+    try:
+        await synthesize(ws,stream,biz,sid,text)
+    except Exception:
+        import logging
+        logging.exception("Reply failed for call %s",sid)
+        await ws.close(code=1011)
