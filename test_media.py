@@ -22,3 +22,15 @@ def test_interrupt():
         assert task.cancelled()
         ws.send_json.assert_awaited_once_with({"event":"clear","streamSid":"stream"})
     asyncio.run(run())
+import phone
+def test_webhook(client,monkeypatch):
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN","fake")
+    monkeypatch.setattr(phone,"PUBLIC","https://example.org")
+    path="/voice/inbound"
+    data={"To":"+15555550199"}
+    client.put("/api/businesses",json=dict(slug="voice",phone=data["To"],name="Voice",facts="Test"))
+    assert client.post(path,data=data).status_code==403
+    sig=phone.RequestValidator("fake").compute_signature(phone.PUBLIC+path,data)
+    result=client.post(path,data=data,headers={"X-Twilio-Signature":sig})
+    assert "wss://example.org/media" in result.text
+    assert 'value="voice"' in result.text
