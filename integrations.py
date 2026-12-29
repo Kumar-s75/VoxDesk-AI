@@ -10,7 +10,7 @@ async def flush():
     url,key=env("CRM_URL"),env("CRM_SECRET")
     if not url or not url.startswith("https://") or not key:return
     e=db.events
-    for event in db.rows(db.select(e).where(e.c.sent==False,e.c.attempts<5).limit(20)):
+    for event in db.rows(db.select(e).join(db.calls,db.calls.c.id==e.c.payload["call"].as_string()).where(db.calls.c.direction!="demo",e.c.sent==False,e.c.attempts<5).limit(20)):
         try:
             await deliver(event,url,key)
             sent=True
