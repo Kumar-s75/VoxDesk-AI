@@ -46,3 +46,21 @@ async def interrupt(ws,stream,task):
         task.cancel()
         await asyncio.gather(task,return_exceptions=True)
         await ws.send_json({"event":"clear","streamSid":stream})
+import json
+async def listen(ws,dg,stream,biz,sid):
+    task=None
+    u=Utterance()
+    try:
+        async for raw in dg:
+            msg=json.loads(raw)
+            if msg.get("type")=="SpeechStarted":
+                await interrupt(ws,stream,task)
+                task=None
+            text=u.feed(msg)
+            if text:
+                await interrupt(ws,stream,task)
+                task=asyncio.create_task(answer(ws,stream,biz,sid,text))
+    finally:
+        if task:
+            task.cancel()
+            await asyncio.gather(task,return_exceptions=True)
