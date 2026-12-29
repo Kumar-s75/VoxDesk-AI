@@ -9,3 +9,6 @@ def schedule():
                 t=d.replace(hour=hour,minute=0,second=0,microsecond=0)
                 if t>now:
                     yield t.strftime("%Y-%m-%d %H:%M")
+def free(tenant):
+    taken={s["slot"] for s in db.reserved(tenant)}
+    return [t for t in schedule() if t not in taken]
