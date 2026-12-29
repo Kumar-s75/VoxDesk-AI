@@ -8,3 +8,12 @@ aside{grid-area:2/2/4/3}
 #error{grid-column:1/-1;color:#9c3123;margin:0}
 small{color:#367b66;letter-spacing:2px;font-weight:700}
 p{font-size:14px;color:#49655d}
+button,input,select,textarea{font:inherit;padding:10px;border:1px solid #ccdcd4;border-radius:10px;min-width:0}
+button,summary{cursor:pointer;font-weight:600}
+button{background:#e4f5ee;color:#105140}
+button:hover,#ask button{background:#125744;color:white}
+#chat,#calls,article{height:300px;overflow:auto;overflow-wrap:anywhere}
+#chat div,article div{border-radius:15px;padding:12px;margin:8px 18% 8px 0;background:#eff4f1;white-space:pre-wrap}
+#chat .user,article .user{background:#caffdf;margin:8px 0 8px 18%}
+#message{flex:1}
+.actions{margin-top:14px;flex-wrap:wrap;font-size:14px}
