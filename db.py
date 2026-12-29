@@ -12,3 +12,6 @@ def rows(stmt):
         return [dict(r) for r in c.execute(stmt).mappings()]
 def one(stmt):
     return next(iter(rows(stmt.limit(1))),None)
+def write(stmt):
+    with engine.begin() as c:
+        return c.execute(stmt).rowcount
