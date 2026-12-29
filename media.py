@@ -12,3 +12,7 @@ class Encoder:
 import base64
 def frame(stream,data):
     return {"event":"media","streamSid":stream,"media":{"payload":base64.b64encode(data).decode()}}
+import websockets
+from config import env
+def recognize():
+    return websockets.connect("wss://api.deepgram.com/v1/listen?model=nova-3&encoding=mulaw&sample_rate=8000&channels=1&interim_results=true&endpointing=350&vad_events=true&smart_format=true",extra_headers={"Authorization":"Token "+env("DEEPGRAM_API_KEY","")},open_timeout=8)
