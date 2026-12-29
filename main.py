@@ -93,3 +93,12 @@ async def socket(ws:WebSocket):
     await ws.accept()
     await media.handle(ws)
 app.include_router(api)
+from fastapi.responses import FileResponse
+from pathlib import Path
+def asset(name):return FileResponse(Path(__file__).with_name(name))
+@app.get("/")
+def desk():return asset("index.html")
+@app.get("/style.css")
+def css():return asset("style.css")
+@app.get("/desk.js")
+def script():return asset("desk.js")
