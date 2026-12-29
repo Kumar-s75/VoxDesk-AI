@@ -21,3 +21,9 @@ def archive(tenant,sid):
         from pymongo import MongoClient
         with MongoClient(env("MONGO_URL"),serverSelectionTimeoutMS=2000) as client:
             client.voxdesk.calls.replace_one({"_id":sid},{"tenant":tenant,"turns":db.history(sid,10000)},upsert=True)
+def presence(sid,active):
+    if env("REDIS_URL"):
+        import redis
+        with redis.Redis.from_url(env("REDIS_URL"),socket_connect_timeout=2,socket_timeout=2) as r:
+            if active:r.setex("active:"+sid,3600,"1")
+            else:r.delete("active:"+sid)
