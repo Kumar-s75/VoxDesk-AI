@@ -35,3 +35,9 @@ class Utterance:
             text=" ".join(self.parts).strip()
             self.parts=[]
             return text
+import providers,agent
+async def answer(ws,stream,biz,sid,text):
+    reply=await agent.turn(biz,sid,text,True)
+    encoder=Encoder()
+    async for chunk in providers.speech(reply["reply"]):
+        await ws.send_json(frame(stream,encoder.encode(chunk)))
