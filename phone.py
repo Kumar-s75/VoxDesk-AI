@@ -13,3 +13,5 @@ def twiml(tenant,direction):
     stream.parameter(name="direction",value=direction)
     r.append(connect)
     return str(r)
+def allowed(number):
+    return bool(number and number in env("TEST_NUMBERS","").split(","))
