@@ -15,3 +15,6 @@ def free(tenant):
 def words(text):
     synonyms={"open":"hours","close":"hours","located":"address","location":"address","where":"address","offer":"services"}
     return {synonyms.get(w,w) for w in re.findall(r"\w+",text.lower()) if len(w)>2} - {"what","your","the","are","you","and","can"}
+def retrieve(facts,text):
+    score=lambda line:len(words(line)&words(text))
+    return [l for l in sorted(facts.splitlines(),key=score,reverse=True) if score(l)][:3]
