@@ -24,3 +24,8 @@ def by_phone(phone):
     return one(select(business).where(business.c.phone==phone)) if phone else None
 def profile(tenant):
     return one(select(business).where(business.c.slug==tenant))
+import time,uuid
+def start(tenant,direction="demo",sid=None):
+    sid=sid or uuid.uuid4().hex
+    write(calls.insert().values(id=sid,tenant=tenant,direction=direction,started=time.time()))
+    return sid
