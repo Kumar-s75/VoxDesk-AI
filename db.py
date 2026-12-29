@@ -31,3 +31,5 @@ def start(tenant,direction="demo",sid=None):
     return sid
 def session(tenant,sid):
     return one(select(calls).where(calls.c.id==sid,calls.c.tenant==tenant))
+def close(sid):
+    return write(calls.update().where(calls.c.id==sid,calls.c.ended==None).values(ended=time.time()))
