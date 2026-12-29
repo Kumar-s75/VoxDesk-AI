@@ -33,3 +33,10 @@ def test_profiles(client):
     assert client.put("/api/businesses",json=data).is_success
     data["slug"]="duplicate"
     assert client.put("/api/businesses",json=data).status_code==409
+def test_decline(client):
+    path="/api/studio/demo"
+    sid=client.post(path).json()["id"]
+    for text in ["appointment","book second","no"]:
+        r=client.post(path+"/"+sid,json={"text":text})
+    assert "No reservation" in r.json()["reply"]
+    assert not any(s["call"]==sid for s in db.reserved("studio"))
