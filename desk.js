@@ -52,3 +52,16 @@ async function select(){
   await refresh()
 }
 $('biz').onchange=select
+async function load(target){
+  list=await api('businesses')
+  $('biz').replaceChildren()
+  for(const b of list)add($('biz'),b.name,'','option').value=b.slug
+  if(target)$('biz').value=target
+  await select()
+}
+$('login').onclick=()=>{key=prompt('Admin token')||'';return load()}
+$('settings').onsubmit=async e=>{
+  e.preventDefault()
+  const b=await api('businesses','PUT',{slug:$('slug').value,name:$('title').value,facts:$('facts').value,phone:$('phone').value||null})
+  await load(b.slug)
+}
