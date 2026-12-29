@@ -31,3 +31,8 @@ import asyncio,logging
 async def optional(fn,*args):
     try:await asyncio.to_thread(fn,*args)
     except Exception:logging.exception("Optional integration unavailable: %s",fn.__name__)
+async def worker():
+    while True:
+        try:await flush()
+        except Exception:logging.exception("Outbox cycle failed")
+        await asyncio.sleep(30)
