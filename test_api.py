@@ -20,3 +20,9 @@ def test_collision(client):
     ids=[db.start("garage") for _ in range(6)]
     with ThreadPoolExecutor(6) as pool:
         assert sum(pool.map(lambda sid:db.book("garage",sid,"2030-01-01 12:00"),ids))==1
+import config
+def test_auth(client,monkeypatch):
+    assert client.get("/api/businesses",headers={"Host":"evil.example"}).status_code==401
+    monkeypatch.setattr(config,"TOKEN","sample")
+    assert client.get("/api/businesses").status_code==401
+    assert client.get("/api/businesses",headers={"Authorization":"Bearer sample"}).is_success
