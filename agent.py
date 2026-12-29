@@ -1,0 +1,11 @@
+from datetime import datetime,timedelta,timezone
+import db,re,time
+def schedule():
+    now=datetime.now(timezone.utc)
+    for day in range(10):
+        d=now+timedelta(days=day)
+        if d.weekday()<5:
+            for hour in range(9,17):
+                t=d.replace(hour=hour,minute=0,second=0,microsecond=0)
+                if t>now:
+                    yield t.strftime("%Y-%m-%d %H:%M")
