@@ -54,3 +54,14 @@ def offline(biz,text):
 def messages(biz,h,text):
     facts=retrieve(biz["facts"],text) or biz["facts"].splitlines()[:5]
     return [{"role":"system","content":f"You are the AI receptionist for {biz['name']}. Answer in two short spoken sentences using only these facts. Never claim to take actions or confirm appointments. Say you do not know if unsure. Facts: {facts}"}]+[{"role":x["role"],"content":x["body"]} for x in h[-6:]]+[{"role":"user","content":text}]
+import providers,httpx
+async def respond(biz,sid,text,live=False):
+    h=db.history(sid,8)
+    answer=booking(biz["slug"],sid,text,h)
+    if answer:return answer
+    if live:
+        try:
+            result="".join([s async for s in providers.tokens(messages(biz,h,text))])
+            if result.strip():return result
+        except (httpx.HTTPError,ValueError,KeyError,IndexError):pass
+    return offline(biz,text)
