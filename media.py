@@ -26,3 +26,12 @@ async def keepalive(dg):
     while True:
         await asyncio.sleep(5)
         await dg.send('{"type":"KeepAlive"}')
+class Utterance:
+    def __init__(self):self.parts=[]
+    def feed(self,msg):
+        if msg.get("is_final"):
+            self.parts.append(msg["channel"]["alternatives"][0]["transcript"])
+        if msg.get("speech_final"):
+            text=" ".join(self.parts).strip()
+            self.parts=[]
+            return text
