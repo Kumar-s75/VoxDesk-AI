@@ -22,3 +22,10 @@ api=APIRouter(prefix="/api",dependencies=[Depends(authorize)])
 def health():
     db.rows(db.select(1))
     return {"status":"ok"}
+from pydantic import BaseModel,Field
+from typing import Optional
+class Business(BaseModel):
+    slug:str=Field(pattern="^[a-z0-9-]{1,40}$")
+    name:str=Field(min_length=1,max_length=100)
+    facts:str=Field(min_length=1,max_length=5000)
+    phone:Optional[str]=Field(None,pattern=r"^\+[1-9]\d{7,14}$")
