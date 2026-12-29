@@ -16,3 +16,8 @@ import websockets
 from config import env
 def recognize():
     return websockets.connect("wss://api.deepgram.com/v1/listen?model=nova-3&encoding=mulaw&sample_rate=8000&channels=1&interim_results=true&endpointing=350&vad_events=true&smart_format=true",extra_headers={"Authorization":"Token "+env("DEEPGRAM_API_KEY","")},open_timeout=8)
+async def receive(ws,dg):
+    async for msg in ws.iter_json():
+        if msg["event"]=="stop":break
+        if msg["event"]=="media":
+            await dg.send(base64.b64decode(msg["media"]["payload"]))
