@@ -27,3 +27,7 @@ def presence(sid,active):
         with redis.Redis.from_url(env("REDIS_URL"),socket_connect_timeout=2,socket_timeout=2) as r:
             if active:r.setex("active:"+sid,3600,"1")
             else:r.delete("active:"+sid)
+import asyncio,logging
+async def optional(fn,*args):
+    try:await asyncio.to_thread(fn,*args)
+    except Exception:logging.exception("Optional integration unavailable: %s",fn.__name__)
