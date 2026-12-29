@@ -50,3 +50,9 @@ def sandbox(slug,sid):
     row=db.session(slug,sid)
     if not row or row["direction"]!="demo":raise HTTPException(404)
     if row["ended"]:raise HTTPException(409,"Call ended")
+class Message(BaseModel):
+    text:str=Field(min_length=1,max_length=1500,pattern=r"\S")
+@api.post("/{slug}/demo/{sid}")
+async def say(sid:str,data:Message,biz=Depends(tenant)):
+    sandbox(biz["slug"],sid)
+    return await agent.turn(biz,sid,data.text)
