@@ -65,3 +65,10 @@ async def respond(biz,sid,text,live=False):
             if result.strip():return result
         except (httpx.HTTPError,ValueError,KeyError,IndexError):pass
     return offline(biz,text)
+async def turn(biz,sid,text,live=False):
+    t=time.monotonic()
+    answer=await respond(biz,sid,text,live)
+    ms=round(1000*(time.monotonic()-t),2)
+    db.log(sid,"user",text)
+    db.log(sid,"assistant",answer,ms)
+    return {"reply":answer,"generation_ms":ms}
