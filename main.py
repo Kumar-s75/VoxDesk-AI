@@ -56,3 +56,9 @@ class Message(BaseModel):
 async def say(sid:str,data:Message,biz=Depends(tenant)):
     sandbox(biz["slug"],sid)
     return await agent.turn(biz,sid,data.text)
+@api.delete("/{slug}/demo/{sid}")
+async def finish(slug:str,sid:str):
+    sandbox(slug,sid)
+    db.close(sid)
+    await integrations.optional(integrations.archive,slug,sid)
+    return {"ended":True}
