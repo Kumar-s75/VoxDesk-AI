@@ -26,3 +26,10 @@ def test_auth(client,monkeypatch):
     monkeypatch.setattr(config,"TOKEN","sample")
     assert client.get("/api/businesses").status_code==401
     assert client.get("/api/businesses",headers={"Authorization":"Bearer sample"}).is_success
+def test_profiles(client):
+    data={"slug":"new","name":"New","facts":"Coffee","phone":"bad"}
+    assert client.put("/api/businesses",json=data).status_code==422
+    data["phone"]="+15555550100"
+    assert client.put("/api/businesses",json=data).is_success
+    data["slug"]="duplicate"
+    assert client.put("/api/businesses",json=data).status_code==409
