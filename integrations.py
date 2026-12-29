@@ -16,3 +16,8 @@ async def flush():
             sent=True
         except httpx.HTTPError:sent=False
         db.write(e.update().where(e.c.id==event["id"]).values(attempts=e.c.attempts+1,sent=sent))
+def archive(tenant,sid):
+    if env("MONGO_URL"):
+        from pymongo import MongoClient
+        with MongoClient(env("MONGO_URL"),serverSelectionTimeoutMS=2000) as client:
+            client.voxdesk.calls.replace_one({"_id":sid},{"tenant":tenant,"turns":db.history(sid,10000)},upsert=True)
