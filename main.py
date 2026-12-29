@@ -39,3 +39,7 @@ def save(data:Business):
 @api.get("/businesses")
 def businesses():
     return db.rows(db.select(db.business).order_by(db.business.c.name))
+def tenant(slug:str):
+    biz=db.profile(slug)
+    if not biz:raise HTTPException(404,"Unknown business")
+    return biz
