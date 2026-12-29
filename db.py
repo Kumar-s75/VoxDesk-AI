@@ -33,3 +33,5 @@ def session(tenant,sid):
     return one(select(calls).where(calls.c.id==sid,calls.c.tenant==tenant))
 def close(sid):
     return write(calls.update().where(calls.c.id==sid,calls.c.ended==None).values(ended=time.time()))
+def log(sid,role,text,ms=None):
+    write(turns.insert().values(call=sid,role=role,body=text,ms=ms))
