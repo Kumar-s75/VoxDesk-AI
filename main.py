@@ -29,3 +29,10 @@ class Business(BaseModel):
     name:str=Field(min_length=1,max_length=100)
     facts:str=Field(min_length=1,max_length=5000)
     phone:Optional[str]=Field(None,pattern=r"^\+[1-9]\d{7,14}$")
+@api.put("/businesses")
+def save(data:Business):
+    b=db.business
+    stmt=b.update().where(b.c.slug==data.slug) if db.profile(data.slug) else b.insert()
+    try:db.write(stmt.values(**data.model_dump()))
+    except db.exc.IntegrityError:raise HTTPException(409,"Routing number already registered")
+    return data
