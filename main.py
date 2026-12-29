@@ -18,3 +18,7 @@ def authorize(request:Request):
         return
     raise HTTPException(401,"Admin access required")
 api=APIRouter(prefix="/api",dependencies=[Depends(authorize)])
+@app.get("/health")
+def health():
+    db.rows(db.select(1))
+    return {"status":"ok"}
