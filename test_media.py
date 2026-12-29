@@ -58,3 +58,25 @@ def test_webhook(client, monkeypatch):
     result = client.post(path, data=data, headers={"X-Twilio-Signature": sig})
     assert "wss://example.org/media" in result.text
     assert 'value="voice"' in result.text
+
+
+def test_live_reply(client, monkeypatch):
+    import db
+    import providers
+
+    async def tokens(messages):
+        assert "weekdays" in str(messages).lower()
+        yield "Weekdays."
+
+    async def speech(text):
+        assert text == "Weekdays."
+        yield bytes(4800)
+
+    monkeypatch.setattr(providers, "tokens", tokens)
+    monkeypatch.setattr(providers, "speech", speech)
+    ws = AsyncMock()
+    sid = db.start("garage", "inbound")
+    asyncio.run(media.answer(ws, "stream", db.profile("garage"), sid, "hours"))
+    sent = ws.send_json.await_args.args[0]
+    assert sent["event"] == "media"
+    assert len(media.base64.b64decode(sent["media"]["payload"])) == 800
