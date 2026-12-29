@@ -62,3 +62,7 @@ async def finish(slug:str,sid:str):
     db.close(sid)
     await integrations.optional(integrations.archive,slug,sid)
     return {"ended":True}
+@api.get("/{slug}/overview")
+def overview(biz=Depends(tenant)):
+    slug=biz["slug"]
+    return dict(calls=db.recent(slug),slots=db.reserved(slug),**analytics.metrics(slug))
