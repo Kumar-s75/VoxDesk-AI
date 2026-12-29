@@ -48,3 +48,6 @@ def booking(tenant,sid,text,h):
     if selected:return f"Confirm {selected} UTC? Say yes or no."
     if re.search(r"\b(book|appointment|availability|available|schedule)\b",key):
         return offer(tenant)
+def offline(biz,text):
+    lines=retrieve(biz["facts"],text)
+    return " ".join(lines) or f"Welcome to {biz['name']}. Ask about hours, services or booking."
