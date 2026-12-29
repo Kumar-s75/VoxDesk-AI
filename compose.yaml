@@ -21,6 +21,11 @@ services:
       interval: 5s
       timeout: 4s
       retries: 15
+  mongo:
+    image: mongo:7
+    volumes: ["archives:/data/db"]
+  cache:
+    image: redis:7-alpine
 volumes:
   pgdata:
   archives:
