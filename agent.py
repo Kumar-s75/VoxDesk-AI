@@ -34,3 +34,7 @@ def pending(history):
     if history and history[-1]["role"]=="assistant":
         m=re.fullmatch(r"Confirm (.+) UTC\? Say yes or no.",history[-1]["body"])
         if m:return m[1]
+def confirm(tenant,sid,slot):
+    if slot in schedule() and db.book(tenant,sid,slot):
+        return f"Booked for {slot} UTC."
+    return "That time is no longer available. "+offer(tenant)
