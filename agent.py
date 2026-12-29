@@ -30,3 +30,7 @@ def choice(text,history):
     opts=re.findall(r"\d{4}-\d\d-\d\d \d\d:\d\d",line)
     i="first second third one two three 1 2 3".split().index(match[1])%3
     return opts[i] if i<len(opts) else None
+def pending(history):
+    if history and history[-1]["role"]=="assistant":
+        m=re.fullmatch(r"Confirm (.+) UTC\? Say yes or no.",history[-1]["body"])
+        if m:return m[1]
