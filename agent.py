@@ -38,3 +38,13 @@ def confirm(tenant,sid,slot):
     if slot in schedule() and db.book(tenant,sid,slot):
         return f"Booked for {slot} UTC."
     return "That time is no longer available. "+offer(tenant)
+def booking(tenant,sid,text,h):
+    key=text.lower().strip(" .!?")
+    slot=pending(h)
+    if slot:
+        if key in ("yes","confirm","yes please"):return confirm(tenant,sid,slot)
+        return "No reservation made."
+    selected=choice(text,h)
+    if selected:return f"Confirm {selected} UTC? Say yes or no."
+    if re.search(r"\b(book|appointment|availability|available|schedule)\b",key):
+        return offer(tenant)
