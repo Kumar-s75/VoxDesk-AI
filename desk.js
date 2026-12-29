@@ -22,3 +22,14 @@ async function inspect(id){
   for(const line of data.history)add(box,line.body,line.role)
   $('detail').showModal()
 }
+async function refresh(){
+  const current=slug
+  const d=await api(slug+'/overview')
+  if(current!==slug)return
+  $('stats').textContent=d.responses+' replies · '+d.bookings+' bookings'
+  $('latency').textContent='Reply generation only · median '+(d.p50_ms??'—')+' ms · p95 '+(d.p95_ms??'—')+' ms'
+  $('slots').replaceChildren()
+  for(const s of d.slots)add($('slots'),s.slot)
+  $('calls').replaceChildren()
+  for(const c of d.calls)add($('calls'),c.direction+' · '+new Date(c.started*1000).toLocaleString(),'','button').onclick=()=>inspect(c.id)
+}
