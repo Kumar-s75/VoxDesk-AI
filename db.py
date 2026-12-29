@@ -41,3 +41,11 @@ def recent(tenant):
     return rows(select(calls).where(calls.c.tenant==tenant).order_by(calls.c.started.desc()).limit(50))
 def reserved(tenant):
     return rows(select(slots).where(slots.c.tenant==tenant).order_by(slots.c.slot))
+def book(tenant,sid,slot):
+    try:
+        with engine.begin() as c:
+            c.execute(slots.insert().values(tenant=tenant,call=sid,slot=slot))
+            c.execute(events.insert().values(id=uuid.uuid4().hex,tenant=tenant,payload={"call":sid,"slot":slot,"type":"booked"}))
+        return True
+    except exc.IntegrityError:
+        return False
