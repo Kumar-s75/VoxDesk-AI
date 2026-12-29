@@ -22,3 +22,5 @@ def setup():
         write(business.insert().values(slug="garage",name="Atlas Auto",facts="Hours: Weekdays 09:00 to 17:00 UTC.\nServices: Oil changes and tyre checks."))
 def by_phone(phone):
     return one(select(business).where(business.c.phone==phone)) if phone else None
+def profile(tenant):
+    return one(select(business).where(business.c.slug==tenant))
