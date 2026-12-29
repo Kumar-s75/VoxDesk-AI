@@ -12,3 +12,6 @@ def schedule():
 def free(tenant):
     taken={s["slot"] for s in db.reserved(tenant)}
     return [t for t in schedule() if t not in taken]
+def words(text):
+    synonyms={"open":"hours","close":"hours","located":"address","location":"address","where":"address","offer":"services"}
+    return {synonyms.get(w,w) for w in re.findall(r"\w+",text.lower()) if len(w)>2} - {"what","your","the","are","you","and","can"}
