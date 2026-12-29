@@ -1,0 +1,12 @@
+from fastapi import FastAPI,HTTPException,Request,WebSocket,Depends,APIRouter,Response
+from contextlib import asynccontextmanager
+import asyncio,db,agent,analytics,integrations,phone,media,config
+@asynccontextmanager
+async def lifespan(app):
+    db.setup()
+    task=asyncio.create_task(integrations.worker())
+    try:yield
+    finally:
+        task.cancel()
+        await asyncio.gather(task,return_exceptions=True)
+app=FastAPI(title="VoxDesk",lifespan=lifespan)
