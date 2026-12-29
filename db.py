@@ -35,3 +35,5 @@ def close(sid):
     return write(calls.update().where(calls.c.id==sid,calls.c.ended==None).values(ended=time.time()))
 def log(sid,role,text,ms=None):
     write(turns.insert().values(call=sid,role=role,body=text,ms=ms))
+def history(sid,n=100):
+    return rows(select(turns).where(turns.c.call==sid).order_by(turns.c.id.desc()).limit(n))[::-1]
