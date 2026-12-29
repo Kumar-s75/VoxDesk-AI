@@ -1,0 +1,7 @@
+*
+!*.py
+!requirements.txt
+!style.css
+!desk.js
+!index.html
+test*.py
