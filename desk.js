@@ -33,3 +33,22 @@ async function refresh(){
   $('calls').replaceChildren()
   for(const c of d.calls)add($('calls'),c.direction+' · '+new Date(c.started*1000).toLocaleString(),'','button').onclick=()=>inspect(c.id)
 }
+async function end(){
+  if(sid)await api(slug+'/demo/'+sid,'DELETE')
+  sid=''
+  window.speechSynthesis?.cancel()
+  $('chat').replaceChildren()
+  add($('chat'),'Try “book an appointment”, then “book first” and “yes”.')
+}
+$('end').onclick=async()=>{await end();await refresh()}
+async function select(){
+  await end()
+  const b=list.find(x=>x.slug===$('biz').value)
+  if(!b)return
+  slug=b.slug
+  $('name').textContent=b.name
+  $('title').value=b.name
+  for(const f of ['phone','slug','facts'])$(f).value=b[f]||''
+  await refresh()
+}
+$('biz').onchange=select
