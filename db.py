@@ -10,3 +10,5 @@ events=Table("events",meta,Column("id",String,primary_key=True),Column("tenant",
 def rows(stmt):
     with engine.connect() as c:
         return [dict(r) for r in c.execute(stmt).mappings()]
+def one(stmt):
+    return next(iter(rows(stmt.limit(1))),None)
