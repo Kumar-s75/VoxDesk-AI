@@ -14,3 +14,11 @@
 <p id="latency"></p><h3>Appointments · UTC</h3><div id="slots"></div>
 <h3>Recent calls</h3><div id="calls"></div></aside>
 <dialog id="detail"><form method="dialog"><button>Close</button></form><article></article></dialog>
+<section><details><summary>Business settings</summary>
+<form id="settings">
+<label>Business ID<input id="slug" required pattern="[a-z0-9-]{1,40}"></label>
+<label>Display name<input id="title" required></label>
+<label>Twilio number<input id="phone" placeholder="+15551234567"></label>
+<label>Knowledge · one fact per line<textarea id="facts" required rows="5"></textarea></label>
+<button>Save business</button></form><p>Change the ID to create another business. Booking hours are weekdays 09–17 UTC.</p></details></section>
+</main><script src="/desk.js"></script></html>
