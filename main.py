@@ -71,3 +71,10 @@ def read(slug:str,sid:str):
     if not db.session(slug,sid):raise HTTPException(404)
     h=db.history(sid,10000)
     return {"history":h,"recap":analytics.recap(h)}
+class Outbound(BaseModel):
+    number:str
+    consent:bool
+@api.post("/{slug}/dial")
+def outbound(data:Outbound,biz=Depends(tenant)):
+    if not config.TOKEN or not data.consent or not phone.allowed(data.number):raise HTTPException(403)
+    return {"sid":phone.dial(biz,data.number)}
