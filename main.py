@@ -66,3 +66,8 @@ async def finish(slug:str,sid:str):
 def overview(biz=Depends(tenant)):
     slug=biz["slug"]
     return dict(calls=db.recent(slug),slots=db.reserved(slug),**analytics.metrics(slug))
+@api.get("/{slug}/calls/{sid}")
+def read(slug:str,sid:str):
+    if not db.session(slug,sid):raise HTTPException(404)
+    h=db.history(sid,10000)
+    return {"history":h,"recap":analytics.recap(h)}
