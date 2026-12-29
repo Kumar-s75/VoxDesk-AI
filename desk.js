@@ -86,3 +86,14 @@ $('ask').onsubmit=async e=>{
     for(const id of ['biz','end','mic','login'])$(id).disabled=false
   }
 }
+$('mic').onclick=()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+  if(!Recognition){$('error').textContent='Speech input unavailable. Type a message instead.';return}
+  window.speechSynthesis?.cancel()
+  const r=new Recognition()
+  r.lang='en-IN'
+  r.onerror=e=>$('error').textContent=e.error
+  r.onresult=e=>{$('message').value=e.results[0][0].transcript;$('ask').requestSubmit()}
+  r.start()
+}
+load()
