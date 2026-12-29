@@ -7,3 +7,18 @@ async function api(path,method='GET',body){
   return res.json()
 }
 window.onunhandledrejection=e=>$('error').textContent=e.reason.message
+function add(parent,text,role='',tag='div'){
+  const el=document.createElement(tag)
+  el.textContent=text
+  el.className=role
+  parent.append(el)
+  return el
+}
+async function inspect(id){
+  const data=await api(slug+'/calls/'+id)
+  const box=document.querySelector('article')
+  box.replaceChildren()
+  add(box,data.recap||'No requests')
+  for(const line of data.history)add(box,line.body,line.role)
+  $('detail').showModal()
+}
