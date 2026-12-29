@@ -37,3 +37,5 @@ def log(sid,role,text,ms=None):
     write(turns.insert().values(call=sid,role=role,body=text,ms=ms))
 def history(sid,n=100):
     return rows(select(turns).where(turns.c.call==sid).order_by(turns.c.id.desc()).limit(n))[::-1]
+def recent(tenant):
+    return rows(select(calls).where(calls.c.tenant==tenant).order_by(calls.c.started.desc()).limit(50))
